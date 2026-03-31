@@ -307,7 +307,7 @@ html, body {
 #gmod-bar-deco {
   position: fixed;
   bottom: 0; right: 0;
-  width: 300px; height: 68px;
+  width: 340px; height: 60px;
   z-index: 15;
   -webkit-animation: fade-in 1.4s 0.8s ease forwards;
   animation: fade-in 1.4s 0.8s ease forwards;
@@ -316,25 +316,24 @@ html, body {
 #gmod-bar-deco::before {
   content: ''; position: absolute;
   top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(0,5,18,0.75);
-  -webkit-clip-path: polygon(18px 0%,100% 0%,100% 100%,0% 100%,0% 18px);
-  clip-path: polygon(18px 0%,100% 0%,100% 100%,0% 100%,0% 18px);
+  background: rgba(0,5,18,0.70);
+  -webkit-clip-path: polygon(16px 0%,100% 0%,100% 100%,0% 100%,0% 16px);
+  clip-path: polygon(16px 0%,100% 0%,100% 100%,0% 100%,0% 16px);
 }
 .gmod-glow {
-  position: absolute; top: 0; left: 18px; right: 0; height: 1px;
+  position: absolute; top: 0; left: 16px; right: 0; height: 1px;
   background: -webkit-linear-gradient(left, rgba(100,160,255,0.45), transparent 70%);
   background: linear-gradient(to right, rgba(100,160,255,0.45), transparent 70%);
 }
 .gmod-label {
-  position: absolute; top: 8px; left: 24px;
+  position: absolute; top: 7px; left: 22px;
   font-size: 7px; letter-spacing: 0.4em;
   text-transform: uppercase;
   color: rgba(140,185,255,0.22);
   font-family: 'Courier New', monospace;
 }
 .gmod-dots {
-  position: absolute; top: 9px; right: 14px;
-  /* inline-flex → pas supporté, on utilise inline-block */
+  position: absolute; top: 7px; right: 14px;
 }
 .gmod-dots span {
   display: inline-block;
