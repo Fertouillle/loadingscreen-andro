@@ -2,15 +2,11 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Andromède</title>
 <style>
-/* ═══════════════════════════════════════════════════════════
-   ANDROMÈDE — Loading Screen
-   style.css
-═══════════════════════════════════════════════════════════ */
 
-* { margin: 0; padding: 0; box-sizing: border-box; }
+/* ── RESET ────────────────────────────────────────────── */
+* { margin: 0; padding: 0; -webkit-box-sizing: border-box; box-sizing: border-box; }
 
 html, body {
   width: 100%; height: 100%;
@@ -19,130 +15,116 @@ html, body {
   font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
 }
 
-/* ── BACKGROUND ──────────────────────────────────────────── */
+/* ── BACKGROUND ───────────────────────────────────────── */
+/* inset remplacé par top/left/right/bottom explicites     */
+/* Pas de clamp() — font-size fixe en px                  */
 #bg {
-  position: fixed; inset: 0; z-index: 0;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 0;
   background-image: url('img/bg.png');
   background-size: cover;
-  background-position: center;
+  background-position: center center;
+  -webkit-animation: bg-breathe 12s ease-in-out infinite alternate;
   animation: bg-breathe 12s ease-in-out infinite alternate;
 }
+@-webkit-keyframes bg-breathe {
+  from { -webkit-filter: brightness(0.75); filter: brightness(0.75); }
+  to   { -webkit-filter: brightness(0.88); filter: brightness(0.88); }
+}
 @keyframes bg-breathe {
-  from { filter: brightness(0.75) saturate(1); }
-  to   { filter: brightness(0.88) saturate(1.08); }
+  from { -webkit-filter: brightness(0.75); filter: brightness(0.75); }
+  to   { -webkit-filter: brightness(0.88); filter: brightness(0.88); }
 }
 
-/* Filtre noir uniforme */
+/* Filtre noir */
 #dark-overlay {
-  position: fixed; inset: 0; z-index: 1;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 1;
   background: rgba(0,0,0,0.45);
-  pointer-events: none;
 }
 
-/* Vignette bords */
+/* Vignette */
 #vignette {
-  position: fixed; inset: 0; z-index: 2;
-  pointer-events: none;
-  background: radial-gradient(ellipse 90% 80% at 50% 50%,
-    transparent 45%, rgba(0,0,0,0.65) 100%);
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  z-index: 2;
+  background: -webkit-radial-gradient(center, ellipse cover, transparent 40%, rgba(0,0,0,0.65) 100%);
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.65) 100%);
 }
 
-/* ═══════════════════════════════════════════════════════════
-   LAYOUT RESPONSIVE — 3 bandes flexbox verticales
-   TOP  5vh  | MID flex | BOT 28vh
-   Tout en vh/vw/clamp() — aucun px hardcodé pour le layout
-═══════════════════════════════════════════════════════════ */
-#layout {
-  position: fixed; inset: 0; z-index: 10;
-  display: flex;
-  flex-direction: column;
-}
-
-#band-top {
-  height: 5vh; min-height: 36px;
-  flex-shrink: 0;
-}
-
-#band-mid {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-#band-bot {
-  height: 28vh; min-height: 160px; max-height: 240px;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding-bottom: 2vh;
-  animation: appear 1.4s 0.5s cubic-bezier(0.16,1,0.3,1) forwards;
-  opacity: 0;
-}
-
-@keyframes appear {
-  to { opacity: 1; transform: none; }
-}
-
-/* ── LOGO ────────────────────────────────────────────────── */
+/* ── LOGO — centré avec position absolute + transform ── */
+/* On évite flexbox — on utilise le centrage classique    */
 #logo-block {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 10;
   text-align: center;
+  /* On remonte manuellement pour compenser la bande basse */
+  /* band-bot = ~200px → on remonte de 100px pour centrer  */
+  -webkit-transform: translate(-50%, calc(-50% - 100px));
+  transform: translate(-50%, calc(-50% - 100px));
+  -webkit-animation: logo-in 1.4s cubic-bezier(0.16,1,0.3,1) forwards;
   animation: logo-in 1.4s cubic-bezier(0.16,1,0.3,1) forwards;
   opacity: 0;
-  transform: translateY(18px);
+  white-space: nowrap;
+}
+@-webkit-keyframes logo-in {
+  from { opacity: 0; -webkit-transform: translate(-50%, calc(-50% - 82px)); }
+  to   { opacity: 1; -webkit-transform: translate(-50%, calc(-50% - 100px)); }
 }
 @keyframes logo-in {
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translate(-50%, calc(-50% - 82px)); }
+  to   { opacity: 1; transform: translate(-50%, calc(-50% - 100px)); }
 }
 
 #logo-eyebrow {
-  font-size: clamp(9px, 1.1vh, 13px);
-  letter-spacing: 0.55em;
+  font-size: 11px;
+  letter-spacing: 0.5em;
   text-transform: uppercase;
   color: rgba(180,210,255,0.55);
-  margin-bottom: clamp(8px, 1.5vh, 18px);
+  margin-bottom: 14px;
   font-weight: 400;
   text-shadow: 0 1px 6px rgba(0,0,0,0.9);
 }
 
 #logo-name {
   font-family: 'Georgia', 'Times New Roman', serif;
-  font-size: clamp(48px, 7.5vw, 110px);
+  font-size: 80px;
   font-weight: 400;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #fff; line-height: 1;
+  color: #fff;
+  line-height: 1;
   text-shadow:
     0 0 60px rgba(120,180,255,0.35),
     0 0 120px rgba(80,140,255,0.15),
-    0 2px 8px rgba(0,0,0,1);
+    0 2px 8px #000;
 }
 
 #logo-rule {
-  width: clamp(140px, 18vw, 260px);
+  width: 220px;
   height: 1px;
-  margin: clamp(12px, 2vh, 24px) auto 0;
-  background: linear-gradient(90deg,
-    transparent,
-    rgba(180,210,255,0.4) 30%,
-    rgba(180,210,255,0.4) 70%,
-    transparent);
+  margin: 18px auto 0;
+  background: -webkit-linear-gradient(left, transparent, rgba(180,210,255,0.4) 30%, rgba(180,210,255,0.4) 70%, transparent);
+  background: linear-gradient(to right, transparent, rgba(180,210,255,0.4) 30%, rgba(180,210,255,0.4) 70%, transparent);
   position: relative;
 }
 #logo-rule::before {
   content: '';
   position: absolute; left: 50%; top: 50%;
-  transform: translate(-50%,-50%);
+  margin-left: -2px; margin-top: -2px;
   width: 4px; height: 4px; border-radius: 50%;
   background: rgba(180,210,255,0.7);
+  -webkit-box-shadow: 0 0 8px rgba(180,210,255,0.6);
   box-shadow: 0 0 8px rgba(180,210,255,0.6);
 }
 
 #logo-tagline {
-  margin-top: clamp(8px, 1.5vh, 20px);
-  font-size: clamp(9px, 1.1vh, 14px);
+  margin-top: 14px;
+  font-size: 11px;
   letter-spacing: 0.4em;
   text-transform: uppercase;
   color: rgba(180,210,255,0.42);
@@ -150,139 +132,148 @@ html, body {
   text-shadow: 0 1px 6px rgba(0,0,0,0.9);
 }
 
-/* ── CITATION ────────────────────────────────────────────── */
-#quote-block {
+/* ── ZONE BAS CENTRE ─────────────────────────────────── */
+/* position fixed, bottom + centrage left/transform       */
+#bottom-center {
+  position: fixed;
+  bottom: 34px;
+  left: 50%;
+  -webkit-transform: translateX(-50%);
+  transform: translateX(-50%);
+  z-index: 20;
   text-align: center;
-  width: clamp(300px, 50vw, 560px);
-  margin-bottom: clamp(6px, 1.2vh, 14px);
-  flex-shrink: 0;
+  width: 500px;
+  -webkit-animation: fade-in 1.4s 0.5s ease forwards;
+  animation: fade-in 1.4s 0.5s ease forwards;
+  opacity: 0;
 }
+@-webkit-keyframes fade-in {
+  to { opacity: 1; }
+}
+@keyframes fade-in {
+  to { opacity: 1; }
+}
+
+/* Citation */
 #quote-text {
-  font-size: clamp(10px, 1.15vh, 13px);
+  font-size: 11px;
   font-style: italic;
   color: rgba(200,220,255,0.5);
-  letter-spacing: 0.08em;
-  line-height: 1.85;
+  letter-spacing: 0.06em;
+  line-height: 1.8;
   text-shadow: 0 1px 5px rgba(0,0,0,0.9);
+  margin-bottom: 4px;
 }
 #quote-author {
-  font-size: clamp(8px, 0.9vh, 11px);
-  letter-spacing: 0.35em;
+  font-size: 9px;
+  letter-spacing: 0.3em;
   text-transform: uppercase;
   color: rgba(160,195,255,0.35);
-  margin-top: clamp(4px, 0.6vh, 8px);
-  display: block;
   text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+  display: block;
+  margin-bottom: 12px;
 }
 
 /* Séparateur */
-.bottom-sep {
-  width: clamp(180px, 22vw, 300px);
+.sep {
+  width: 260px;
   height: 1px;
-  background: linear-gradient(90deg,
-    transparent,
-    rgba(180,210,255,0.15) 30%,
-    rgba(180,210,255,0.15) 70%,
-    transparent);
-  margin: clamp(6px, 0.9vh, 12px) 0;
-  flex-shrink: 0;
+  margin: 0 auto 12px;
+  background: -webkit-linear-gradient(left, transparent, rgba(180,210,255,0.15) 30%, rgba(180,210,255,0.15) 70%, transparent);
+  background: linear-gradient(to right, transparent, rgba(180,210,255,0.15) 30%, rgba(180,210,255,0.15) 70%, transparent);
 }
 
-/* ── BARRE DE PROGRESSION ────────────────────────────────── */
+/* Statut */
 #progress-status {
-  font-size: clamp(8px, 0.9vh, 11px);
+  font-size: 9px;
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: rgba(180,210,255,0.4);
-  margin-bottom: clamp(6px, 0.9vh, 12px);
-  text-align: center;
+  margin-bottom: 8px;
   text-shadow: 0 1px 4px rgba(0,0,0,0.9);
-  flex-shrink: 0;
 }
 
+/* Barre */
 #progress-bar-wrap {
-  width: clamp(280px, 35vw, 460px);
+  width: 400px;
+  margin: 0 auto;
   position: relative;
-  flex-shrink: 0;
 }
 #progress-track {
   width: 100%; height: 2px;
   background: rgba(255,255,255,0.07);
-  overflow: hidden; position: relative;
+  overflow: hidden;
+  position: relative;
 }
 #progress-fill {
   height: 100%; width: 0%;
-  background: linear-gradient(90deg,
-    rgba(100,160,255,0.6), rgba(180,220,255,0.95));
-  transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+  background: -webkit-linear-gradient(left, rgba(100,160,255,0.6), rgba(180,220,255,0.95));
+  background: linear-gradient(to right, rgba(100,160,255,0.6), rgba(180,220,255,0.95));
+  -webkit-transition: width 0.6s ease;
+  transition: width 0.6s ease;
   position: relative;
 }
 #progress-fill::after {
   content: '';
   position: absolute; right: -1px; top: -3px;
   width: 2px; height: 8px; background: #fff;
+  -webkit-box-shadow: 0 0 8px 2px rgba(150,200,255,0.9);
   box-shadow: 0 0 8px 2px rgba(150,200,255,0.9);
 }
 #progress-pct {
-  position: absolute; right: -38px; top: -7px;
-  font-size: clamp(8px, 0.9vh, 11px);
+  position: absolute; right: -36px; top: -7px;
+  font-size: 9px;
   font-family: 'Courier New', monospace;
   color: rgba(180,210,255,0.55);
-  letter-spacing: 0.05em;
   text-shadow: 0 1px 4px rgba(0,0,0,0.9);
 }
 
-/* ── TIP ─────────────────────────────────────────────────── */
+/* Tip */
 #tip-line {
-  margin-top: clamp(6px, 0.9vh, 12px);
-  font-size: clamp(8px, 0.85vh, 10px);
-  letter-spacing: 0.2em;
+  margin-top: 8px;
+  font-size: 9px;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(160,195,255,0.32);
+  color: rgba(160,195,255,0.3);
   text-shadow: 0 1px 4px rgba(0,0,0,0.9);
-  text-align: center;
-  flex-shrink: 0;
 }
-#tip-line .tip-prefix { color: rgba(130,175,255,0.45); }
+.tip-prefix { color: rgba(130,175,255,0.45); }
 
-/* ── HAUT GAUCHE ─────────────────────────────────────────── */
+/* ── HAUT GAUCHE ─────────────────────────────────────── */
 #top-left {
   position: fixed;
-  top: clamp(14px, 1.8vh, 28px);
-  left: clamp(20px, 2.5vw, 50px);
+  top: 22px; left: 36px;
   z-index: 20;
-  animation: appear 1.4s 0.8s cubic-bezier(0.16,1,0.3,1) forwards;
+  -webkit-animation: fade-in 1.4s 0.8s ease forwards;
+  animation: fade-in 1.4s 0.8s ease forwards;
   opacity: 0;
 }
-#top-left .tl-label {
-  font-size: clamp(6px, 0.75vh, 9px);
-  letter-spacing: 0.4em;
+.tl-label {
+  font-size: 7px; letter-spacing: 0.4em;
   text-transform: uppercase;
   color: rgba(130,170,255,0.45);
   text-shadow: 0 1px 4px rgba(0,0,0,0.9);
   display: block; margin-bottom: 2px;
 }
 #top-left p {
-  font-size: clamp(8px, 0.9vh, 11px);
-  letter-spacing: 0.28em;
+  font-size: 9px; letter-spacing: 0.25em;
   text-transform: uppercase;
   color: rgba(200,220,255,0.7);
-  line-height: 2.1;
-  text-shadow: 0 1px 4px rgba(0,0,0,0.95), 0 0 12px rgba(0,0,0,0.8);
+  line-height: 2;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.95);
 }
 
-/* ── HAUT DROITE ─────────────────────────────────────────── */
+/* ── HAUT DROITE ─────────────────────────────────────── */
 #top-right {
   position: fixed;
-  top: clamp(14px, 1.8vh, 28px);
-  right: clamp(20px, 2.5vw, 50px);
+  top: 22px; right: 36px;
   z-index: 20; text-align: right;
-  animation: appear 1.4s 0.8s cubic-bezier(0.16,1,0.3,1) forwards;
+  -webkit-animation: fade-in 1.4s 0.8s ease forwards;
+  animation: fade-in 1.4s 0.8s ease forwards;
   opacity: 0;
 }
-#top-right .tr-label {
-  font-size: clamp(6px, 0.75vh, 9px);
-  letter-spacing: 0.4em;
+.tr-label {
+  font-size: 7px; letter-spacing: 0.4em;
   text-transform: uppercase;
   color: rgba(130,170,255,0.4);
   text-shadow: 0 1px 4px rgba(0,0,0,0.9);
@@ -290,180 +281,158 @@ html, body {
 }
 #server-time {
   font-family: 'Courier New', monospace;
-  font-size: clamp(11px, 1.3vh, 15px);
-  letter-spacing: 0.12em;
+  font-size: 13px; letter-spacing: 0.12em;
   color: rgba(200,220,255,0.65);
-  text-shadow: 0 1px 4px rgba(0,0,0,0.95), 0 0 12px rgba(0,0,0,0.8);
+  text-shadow: 0 1px 4px rgba(0,0,0,0.95);
 }
 
-/* ── BAS GAUCHE ──────────────────────────────────────────── */
+/* ── BAS GAUCHE ──────────────────────────────────────── */
 #bottom-left {
   position: fixed;
-  bottom: clamp(14px, 1.8vh, 30px);
-  left: clamp(20px, 2.5vw, 50px);
+  bottom: 22px; left: 36px;
   z-index: 20;
-  animation: appear 1.4s 0.9s cubic-bezier(0.16,1,0.3,1) forwards;
+  -webkit-animation: fade-in 1.4s 0.9s ease forwards;
+  animation: fade-in 1.4s 0.9s ease forwards;
   opacity: 0;
 }
 #bottom-left p {
-  font-size: clamp(8px, 0.9vh, 11px);
-  letter-spacing: 0.28em;
+  font-size: 9px; letter-spacing: 0.25em;
   text-transform: uppercase;
   color: rgba(200,220,255,0.65);
-  line-height: 2.1;
-  text-shadow: 0 1px 4px rgba(0,0,0,0.95), 0 0 12px rgba(0,0,0,0.8);
+  line-height: 2;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.95);
 }
 
-/* ── DÉCO BARRE NATIVE GMOD (bas droite) ─────────────────── */
+/* ── DÉCO BARRE GMOD (bas droite) ────────────────────── */
 #gmod-bar-deco {
-  position: fixed; bottom: 0; right: 0;
-  width: clamp(240px, 22vw, 340px);
-  height: clamp(52px, 7vh, 80px);
-  z-index: 15; pointer-events: none;
-  animation: appear 1.4s 0.8s cubic-bezier(0.16,1,0.3,1) forwards;
+  position: fixed;
+  bottom: 0; right: 0;
+  width: 300px; height: 68px;
+  z-index: 15;
+  -webkit-animation: fade-in 1.4s 0.8s ease forwards;
+  animation: fade-in 1.4s 0.8s ease forwards;
   opacity: 0;
 }
 #gmod-bar-deco::before {
-  content: ''; position: absolute; inset: 0;
-  background: linear-gradient(135deg,
-    rgba(0,5,15,0.78) 0%, rgba(0,10,25,0.68) 100%);
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,5,18,0.75);
+  -webkit-clip-path: polygon(18px 0%,100% 0%,100% 100%,0% 100%,0% 18px);
   clip-path: polygon(18px 0%,100% 0%,100% 100%,0% 100%,0% 18px);
 }
-#gmod-bar-deco::after {
-  content: ''; position: absolute; inset: 0;
-  clip-path: polygon(18px 0%,100% 0%,100% 100%,0% 100%,0% 18px);
-  background: transparent;
-  border-top: 1px solid rgba(100,160,255,0.22);
-  border-left: 1px solid rgba(100,160,255,0.12);
-}
-#gmod-bar-deco .bevel {
-  position: absolute; top: 0; left: 0;
-  width: 18px; height: 18px;
-  background: rgba(100,160,255,0.15);
-  clip-path: polygon(0% 100%,100% 0%,100% 100%);
-}
-#gmod-bar-deco .top-glow {
+.gmod-glow {
   position: absolute; top: 0; left: 18px; right: 0; height: 1px;
-  background: linear-gradient(90deg,
-    rgba(100,160,255,0.5), rgba(100,160,255,0.1) 70%, transparent);
-  filter: blur(0.5px);
+  background: -webkit-linear-gradient(left, rgba(100,160,255,0.45), transparent 70%);
+  background: linear-gradient(to right, rgba(100,160,255,0.45), transparent 70%);
 }
-#gmod-bar-deco .bar-label {
-  position: absolute;
-  top: clamp(6px, 0.8vh, 10px); left: 26px;
-  font-size: clamp(6px, 0.7vh, 8px);
-  letter-spacing: 0.4em; text-transform: uppercase;
-  color: rgba(140,185,255,0.25);
+.gmod-label {
+  position: absolute; top: 8px; left: 24px;
+  font-size: 7px; letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: rgba(140,185,255,0.22);
   font-family: 'Courier New', monospace;
 }
-#gmod-bar-deco .dots {
-  position: absolute;
-  top: clamp(6px, 0.8vh, 10px); right: 14px;
-  display: flex; gap: 4px; align-items: center;
+.gmod-dots {
+  position: absolute; top: 9px; right: 14px;
+  /* inline-flex → pas supporté, on utilise inline-block */
 }
-#gmod-bar-deco .dots span {
-  display: block; width: 3px; height: 3px; border-radius: 50%;
+.gmod-dots span {
+  display: inline-block;
+  width: 3px; height: 3px; border-radius: 50%;
   background: rgba(100,160,255,0.28);
-  animation: dot-pulse 2s ease-in-out infinite;
+  margin-left: 4px;
+  -webkit-animation: dpulse 2s ease-in-out infinite;
+  animation: dpulse 2s ease-in-out infinite;
 }
-#gmod-bar-deco .dots span:nth-child(2) { animation-delay: 0.3s; }
-#gmod-bar-deco .dots span:nth-child(3) { animation-delay: 0.6s; }
-@keyframes dot-pulse {
+.gmod-dots span:nth-child(2) { -webkit-animation-delay:0.3s; animation-delay:0.3s; }
+.gmod-dots span:nth-child(3) { -webkit-animation-delay:0.6s; animation-delay:0.6s; }
+@-webkit-keyframes dpulse {
   0%,100% { opacity: 0.2; }
   50%      { opacity: 0.72; }
 }
+@keyframes dpulse {
+  0%,100% { opacity: 0.2; }
+  50%      { opacity: 0.72; }
+}
+
 </style>
 </head>
 <body>
 
-  <div id="bg"></div>
-  <div id="dark-overlay"></div>
-  <div id="vignette"></div>
+<div id="bg"></div>
+<div id="dark-overlay"></div>
+<div id="vignette"></div>
 
-  <div id="layout">
-    <div id="band-top"></div>
-    <div id="band-mid">
-      <div id="logo-block">
-        <div id="logo-eyebrow">Clone Wars Roleplay · Serveur Français</div>
-        <div id="logo-name">Andromède</div>
-        <div id="logo-rule"></div>
-        <div id="logo-tagline">République Galactique — 22 BBY</div>
-      </div>
-    </div>
-    <div id="band-bot">
-      <div id="quote-block">
-        <div id="quote-text">"La République ne se bâtit pas seulement sur les champs de bataille. Elle se bâtit dans le cœur de ceux qui choisissent de la défendre."</div>
-        <span id="quote-author">— Obi-Wan Kenobi</span>
-      </div>
-      <div class="bottom-sep"></div>
-      <div id="progress-status">Connexion en cours...</div>
-      <div id="progress-bar-wrap">
-        <div id="progress-track">
-          <div id="progress-fill"></div>
-        </div>
-        <span id="progress-pct">0%</span>
-      </div>
-      <div id="tip-line">
-        <span class="tip-prefix">Tip — </span><span id="tip-text">Parlez toujours en RP dans le jeu principal.</span>
-      </div>
-    </div>
-  </div>
+<!-- LOGO CENTRÉ -->
+<div id="logo-block">
+  <div id="logo-eyebrow">Clone Wars Roleplay · Serveur Français</div>
+  <div id="logo-name">Andromède</div>
+  <div id="logo-rule"></div>
+  <div id="logo-tagline">République Galactique — 22 BBY</div>
+</div>
 
-  <div id="top-left">
-    <span class="tl-label">Serveur</span>
-    <p id="player-info">Joueurs : -- / 64</p>
-    <p id="map-info">Carte : rp_coruscant</p>
+<!-- ZONE BAS CENTRE -->
+<div id="bottom-center">
+  <div id="quote-text">"La République ne se bâtit pas seulement sur les champs de bataille. Elle se bâtit dans le cœur de ceux qui choisissent de la défendre."</div>
+  <span id="quote-author">— Obi-Wan Kenobi</span>
+  <div class="sep"></div>
+  <div id="progress-status">Connexion en cours...</div>
+  <div id="progress-bar-wrap">
+    <div id="progress-track">
+      <div id="progress-fill"></div>
+    </div>
+    <span id="progress-pct">0%</span>
   </div>
-  <div id="top-right">
-    <span class="tr-label">Heure</span>
-    <div id="server-time">--:--:--</div>
+  <div id="tip-line">
+    <span class="tip-prefix">Tip — </span><span id="tip-text">Parlez toujours en RP dans le jeu principal.</span>
   </div>
-  <div id="bottom-left">
-    <p>discord.gg/andromede</p>
-    <p>Lire le règlement avant de jouer</p>
-  </div>
-  <div id="gmod-bar-deco">
-    <div class="bevel"></div>
-    <div class="top-glow"></div>
-    <div class="bar-label">Chargement</div>
-    <div class="dots"><span></span><span></span><span></span></div>
-  </div>
+</div>
+
+<!-- COINS -->
+<div id="top-left">
+  <span class="tl-label">Serveur</span>
+  <p id="player-info">Joueurs : -- / 44</p>
+  <p id="map-info">Carte : rp_coruscant</p>
+</div>
+
+<div id="top-right">
+  <span class="tr-label">Heure</span>
+  <div id="server-time">--:--:--</div>
+</div>
+
+<div id="bottom-left">
+  <p>discord.gg/andromede</p>
+  <p>Lire le règlement avant de jouer</p>
+</div>
+
+<div id="gmod-bar-deco">
+  <div class="gmod-glow"></div>
+  <div class="gmod-label">Chargement</div>
+  <div class="gmod-dots"><span></span><span></span><span></span></div>
+</div>
 
 <script>
-/* ═══════════════════════════════════════════════════════════
-   ANDROMÈDE — Loading Screen
-   main.js
-═══════════════════════════════════════════════════════════ */
-
-// ── GMod HOOKS ───────────────────────────────────────────────────────────────
-// Appelées automatiquement par le moteur GMod — rien à modifier.
-// SetStatusChanged  → met à jour le texte de statut
-// SetDownloadProgress → met à jour la barre (valeur entre 0.0 et 1.0)
-
+// ── GMod HOOKS ───────────────────────────────────────────
 function SetStatusChanged(status) {
   document.getElementById('progress-status').textContent = status;
 }
-
 function SetDownloadProgress(p) {
   var pct = Math.round(p * 100);
   document.getElementById('progress-fill').style.width = pct + '%';
   document.getElementById('progress-pct').textContent  = pct + '%';
 }
 
-// ── SIMULATION PREVIEW ───────────────────────────────────────────────────────
-// Uniquement pour tester dans un navigateur.
-// En jeu, GMod écrase ces appels avec les vraies valeurs.
-// Tu peux supprimer ce bloc en production si tu veux.
+// ── SIMULATION PREVIEW (navigateur uniquement) ───────────
 (function() {
   var steps = [
-    { p: 0.04, s: 'Connexion au serveur...' },
-    { p: 0.15, s: 'Réception des fichiers...' },
-    { p: 0.31, s: 'Chargement des assets...' },
-    { p: 0.52, s: 'Chargement des assets...' },
-    { p: 0.68, s: 'Initialisation de la carte...' },
-    { p: 0.82, s: 'Chargement des entités...' },
-    { p: 0.93, s: 'Synchronisation...' },
-    { p: 1.00, s: 'Bienvenue sur Andromède.' },
+    { p:0.04, s:'Connexion au serveur...' },
+    { p:0.15, s:'Réception des fichiers...' },
+    { p:0.31, s:'Chargement des assets...' },
+    { p:0.52, s:'Chargement des assets...' },
+    { p:0.68, s:'Initialisation de la carte...' },
+    { p:0.82, s:'Chargement des entités...' },
+    { p:0.93, s:'Synchronisation...' },
+    { p:1.00, s:'Bienvenue sur Andromède.' },
   ];
   var i = 0;
   function next() {
@@ -476,38 +445,18 @@ function SetDownloadProgress(p) {
   setTimeout(next, 900);
 })();
 
-// ── QUOTES ROTATIVES ─────────────────────────────────────────────────────────
-// Ajoute ou modifie les citations ici.
-
+// ── QUOTES ───────────────────────────────────────────────
 var quotes = [
-  {
-    t: '"La République ne se bâtit pas seulement sur les champs de bataille. Elle se bâtit dans le cœur de ceux qui choisissent de la défendre."',
-    a: '— Obi-Wan Kenobi'
-  },
-  {
-    t: '"Nos hommes sont plus que des soldats. Ils sont nos frères."',
-    a: '— Rex, Capitaine · 501ème Légion'
-  },
-  {
-    t: '"Nous nous battons pour que d\'autres n\'aient pas à le faire."',
-    a: '— Anakin Skywalker, Général Jedi'
-  },
-  {
-    t: '"Changer le destin de la galaxie, même les plus petites actions peuvent."',
-    a: '— Yoda, Maître du Conseil Jedi'
-  },
-  {
-    t: '"La victoire et la défaite dépendent toujours de ceux qui ont le courage de se lever."',
-    a: '— Padmé Amidala, Sénatrice de Naboo'
-  },
+  { t:'"La République ne se bâtit pas seulement sur les champs de bataille. Elle se bâtit dans le cœur de ceux qui choisissent de la défendre."', a:'— Obi-Wan Kenobi' },
+  { t:'"Nos hommes sont plus que des soldats. Ils sont nos frères."', a:'— Rex, Capitaine · 501ème Légion' },
+  { t:'"Nous nous battons pour que d\'autres n\'aient pas à le faire."', a:'— Anakin Skywalker, Général Jedi' },
+  { t:'"Changer le destin de la galaxie, même les plus petites actions peuvent."', a:'— Yoda, Maître du Conseil Jedi' },
+  { t:'"La victoire et la défaite dépendent toujours de ceux qui ont le courage de se lever."', a:'— Padmé Amidala, Sénatrice de Naboo' },
 ];
-
 var qi = 0;
 var qt = document.getElementById('quote-text');
 var qa = document.getElementById('quote-author');
-
 setInterval(function() {
-  qt.style.transition = qa.style.transition = 'opacity 0.7s';
   qt.style.opacity = qa.style.opacity = '0';
   setTimeout(function() {
     qi = (qi + 1) % quotes.length;
@@ -517,9 +466,7 @@ setInterval(function() {
   }, 700);
 }, 8000);
 
-// ── TIPS RP ROTATIFS ─────────────────────────────────────────────────────────
-// Ajoute ou modifie les tips ici.
-
+// ── TIPS ─────────────────────────────────────────────────
 var tips = [
   'Parlez toujours en RP dans le jeu principal.',
   'Lisez le règlement sur notre Discord avant de jouer.',
@@ -528,12 +475,9 @@ var tips = [
   'Rejoignez un régiment pour progresser plus vite.',
   'Respectez la hiérarchie militaire en toutes circonstances.',
 ];
-
 var ti = 0;
 var tipEl = document.getElementById('tip-text');
-
 setInterval(function() {
-  tipEl.style.transition = 'opacity 0.5s';
   tipEl.style.opacity = '0';
   setTimeout(function() {
     ti = (ti + 1) % tips.length;
@@ -542,16 +486,14 @@ setInterval(function() {
   }, 500);
 }, 6000);
 
-// ── HEURE SERVEUR ────────────────────────────────────────────────────────────
-// Affiche l'heure locale en temps réel (hh:mm:ss).
-
+// ── HORLOGE ──────────────────────────────────────────────
 (function() {
   var el = document.getElementById('server-time');
   function tick() {
     var now = new Date();
-    var h = String(now.getHours()).padStart(2, '0');
-    var m = String(now.getMinutes()).padStart(2, '0');
-    var s = String(now.getSeconds()).padStart(2, '0');
+    var h = ('0' + now.getHours()).slice(-2);
+    var m = ('0' + now.getMinutes()).slice(-2);
+    var s = ('0' + now.getSeconds()).slice(-2);
     el.textContent = h + ':' + m + ':' + s;
   }
   tick();
