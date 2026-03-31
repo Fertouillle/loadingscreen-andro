@@ -1,0 +1,367 @@
+/* ═══════════════════════════════════════════════════════════
+   ANDROMÈDE — Loading Screen
+   style.css
+═══════════════════════════════════════════════════════════ */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: #000;
+  font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+}
+
+/* ── BACKGROUND ──────────────────────────────────────────── */
+#bg {
+  position: fixed; inset: 0; z-index: 0;
+  background-image: url('img/bg.png');
+  background-size: cover;
+  background-position: center;
+  animation: bg-breathe 12s ease-in-out infinite alternate;
+}
+@keyframes bg-breathe {
+  from { filter: brightness(0.75) saturate(1); }
+  to   { filter: brightness(0.88) saturate(1.08); }
+}
+
+/* Filtre noir uniforme */
+#dark-overlay {
+  position: fixed; inset: 0; z-index: 1;
+  background: rgba(0,0,0,0.45);
+  pointer-events: none;
+}
+
+/* Vignette bords */
+#vignette {
+  position: fixed; inset: 0; z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(ellipse 90% 80% at 50% 50%,
+    transparent 45%, rgba(0,0,0,0.65) 100%);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   LAYOUT RESPONSIVE — 3 bandes flexbox verticales
+   TOP  5vh  | MID flex | BOT 28vh
+   Tout en vh/vw/clamp() — aucun px hardcodé pour le layout
+═══════════════════════════════════════════════════════════ */
+#layout {
+  position: fixed; inset: 0; z-index: 10;
+  display: flex;
+  flex-direction: column;
+}
+
+#band-top {
+  height: 5vh; min-height: 36px;
+  flex-shrink: 0;
+}
+
+#band-mid {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#band-bot {
+  height: 28vh; min-height: 160px; max-height: 240px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 2vh;
+  animation: appear 1.4s 0.5s cubic-bezier(0.16,1,0.3,1) forwards;
+  opacity: 0;
+}
+
+@keyframes appear {
+  to { opacity: 1; transform: none; }
+}
+
+/* ── LOGO ────────────────────────────────────────────────── */
+#logo-block {
+  text-align: center;
+  animation: logo-in 1.4s cubic-bezier(0.16,1,0.3,1) forwards;
+  opacity: 0;
+  transform: translateY(18px);
+}
+@keyframes logo-in {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#logo-eyebrow {
+  font-size: clamp(9px, 1.1vh, 13px);
+  letter-spacing: 0.55em;
+  text-transform: uppercase;
+  color: rgba(180,210,255,0.55);
+  margin-bottom: clamp(8px, 1.5vh, 18px);
+  font-weight: 400;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.9);
+}
+
+#logo-name {
+  font-family: 'Georgia', 'Times New Roman', serif;
+  font-size: clamp(48px, 7.5vw, 110px);
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #fff; line-height: 1;
+  text-shadow:
+    0 0 60px rgba(120,180,255,0.35),
+    0 0 120px rgba(80,140,255,0.15),
+    0 2px 8px rgba(0,0,0,1);
+}
+
+#logo-rule {
+  width: clamp(140px, 18vw, 260px);
+  height: 1px;
+  margin: clamp(12px, 2vh, 24px) auto 0;
+  background: linear-gradient(90deg,
+    transparent,
+    rgba(180,210,255,0.4) 30%,
+    rgba(180,210,255,0.4) 70%,
+    transparent);
+  position: relative;
+}
+#logo-rule::before {
+  content: '';
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%,-50%);
+  width: 4px; height: 4px; border-radius: 50%;
+  background: rgba(180,210,255,0.7);
+  box-shadow: 0 0 8px rgba(180,210,255,0.6);
+}
+
+#logo-tagline {
+  margin-top: clamp(8px, 1.5vh, 20px);
+  font-size: clamp(9px, 1.1vh, 14px);
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: rgba(180,210,255,0.42);
+  font-weight: 400;
+  text-shadow: 0 1px 6px rgba(0,0,0,0.9);
+}
+
+/* ── CITATION ────────────────────────────────────────────── */
+#quote-block {
+  text-align: center;
+  width: clamp(300px, 50vw, 560px);
+  margin-bottom: clamp(6px, 1.2vh, 14px);
+  flex-shrink: 0;
+}
+#quote-text {
+  font-size: clamp(10px, 1.15vh, 13px);
+  font-style: italic;
+  color: rgba(200,220,255,0.5);
+  letter-spacing: 0.08em;
+  line-height: 1.85;
+  text-shadow: 0 1px 5px rgba(0,0,0,0.9);
+}
+#quote-author {
+  font-size: clamp(8px, 0.9vh, 11px);
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: rgba(160,195,255,0.35);
+  margin-top: clamp(4px, 0.6vh, 8px);
+  display: block;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+}
+
+/* Séparateur */
+.bottom-sep {
+  width: clamp(180px, 22vw, 300px);
+  height: 1px;
+  background: linear-gradient(90deg,
+    transparent,
+    rgba(180,210,255,0.15) 30%,
+    rgba(180,210,255,0.15) 70%,
+    transparent);
+  margin: clamp(6px, 0.9vh, 12px) 0;
+  flex-shrink: 0;
+}
+
+/* ── BARRE DE PROGRESSION ────────────────────────────────── */
+#progress-status {
+  font-size: clamp(8px, 0.9vh, 11px);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(180,210,255,0.4);
+  margin-bottom: clamp(6px, 0.9vh, 12px);
+  text-align: center;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+  flex-shrink: 0;
+}
+
+#progress-bar-wrap {
+  width: clamp(280px, 35vw, 460px);
+  position: relative;
+  flex-shrink: 0;
+}
+#progress-track {
+  width: 100%; height: 2px;
+  background: rgba(255,255,255,0.07);
+  overflow: hidden; position: relative;
+}
+#progress-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg,
+    rgba(100,160,255,0.6), rgba(180,220,255,0.95));
+  transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+  position: relative;
+}
+#progress-fill::after {
+  content: '';
+  position: absolute; right: -1px; top: -3px;
+  width: 2px; height: 8px; background: #fff;
+  box-shadow: 0 0 8px 2px rgba(150,200,255,0.9);
+}
+#progress-pct {
+  position: absolute; right: -38px; top: -7px;
+  font-size: clamp(8px, 0.9vh, 11px);
+  font-family: 'Courier New', monospace;
+  color: rgba(180,210,255,0.55);
+  letter-spacing: 0.05em;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+}
+
+/* ── TIP ─────────────────────────────────────────────────── */
+#tip-line {
+  margin-top: clamp(6px, 0.9vh, 12px);
+  font-size: clamp(8px, 0.85vh, 10px);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(160,195,255,0.32);
+  text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+  text-align: center;
+  flex-shrink: 0;
+}
+#tip-line .tip-prefix { color: rgba(130,175,255,0.45); }
+
+/* ── HAUT GAUCHE ─────────────────────────────────────────── */
+#top-left {
+  position: fixed;
+  top: clamp(14px, 1.8vh, 28px);
+  left: clamp(20px, 2.5vw, 50px);
+  z-index: 20;
+  animation: appear 1.4s 0.8s cubic-bezier(0.16,1,0.3,1) forwards;
+  opacity: 0;
+}
+#top-left .tl-label {
+  font-size: clamp(6px, 0.75vh, 9px);
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: rgba(130,170,255,0.45);
+  text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+  display: block; margin-bottom: 2px;
+}
+#top-left p {
+  font-size: clamp(8px, 0.9vh, 11px);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(200,220,255,0.7);
+  line-height: 2.1;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.95), 0 0 12px rgba(0,0,0,0.8);
+}
+
+/* ── HAUT DROITE ─────────────────────────────────────────── */
+#top-right {
+  position: fixed;
+  top: clamp(14px, 1.8vh, 28px);
+  right: clamp(20px, 2.5vw, 50px);
+  z-index: 20; text-align: right;
+  animation: appear 1.4s 0.8s cubic-bezier(0.16,1,0.3,1) forwards;
+  opacity: 0;
+}
+#top-right .tr-label {
+  font-size: clamp(6px, 0.75vh, 9px);
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: rgba(130,170,255,0.4);
+  text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+  display: block; margin-bottom: 2px;
+}
+#server-time {
+  font-family: 'Courier New', monospace;
+  font-size: clamp(11px, 1.3vh, 15px);
+  letter-spacing: 0.12em;
+  color: rgba(200,220,255,0.65);
+  text-shadow: 0 1px 4px rgba(0,0,0,0.95), 0 0 12px rgba(0,0,0,0.8);
+}
+
+/* ── BAS GAUCHE ──────────────────────────────────────────── */
+#bottom-left {
+  position: fixed;
+  bottom: clamp(14px, 1.8vh, 30px);
+  left: clamp(20px, 2.5vw, 50px);
+  z-index: 20;
+  animation: appear 1.4s 0.9s cubic-bezier(0.16,1,0.3,1) forwards;
+  opacity: 0;
+}
+#bottom-left p {
+  font-size: clamp(8px, 0.9vh, 11px);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(200,220,255,0.65);
+  line-height: 2.1;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.95), 0 0 12px rgba(0,0,0,0.8);
+}
+
+/* ── DÉCO BARRE NATIVE GMOD (bas droite) ─────────────────── */
+#gmod-bar-deco {
+  position: fixed; bottom: 0; right: 0;
+  width: clamp(240px, 22vw, 340px);
+  height: clamp(52px, 7vh, 80px);
+  z-index: 15; pointer-events: none;
+  animation: appear 1.4s 0.8s cubic-bezier(0.16,1,0.3,1) forwards;
+  opacity: 0;
+}
+#gmod-bar-deco::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg,
+    rgba(0,5,15,0.78) 0%, rgba(0,10,25,0.68) 100%);
+  clip-path: polygon(18px 0%,100% 0%,100% 100%,0% 100%,0% 18px);
+}
+#gmod-bar-deco::after {
+  content: ''; position: absolute; inset: 0;
+  clip-path: polygon(18px 0%,100% 0%,100% 100%,0% 100%,0% 18px);
+  background: transparent;
+  border-top: 1px solid rgba(100,160,255,0.22);
+  border-left: 1px solid rgba(100,160,255,0.12);
+}
+#gmod-bar-deco .bevel {
+  position: absolute; top: 0; left: 0;
+  width: 18px; height: 18px;
+  background: rgba(100,160,255,0.15);
+  clip-path: polygon(0% 100%,100% 0%,100% 100%);
+}
+#gmod-bar-deco .top-glow {
+  position: absolute; top: 0; left: 18px; right: 0; height: 1px;
+  background: linear-gradient(90deg,
+    rgba(100,160,255,0.5), rgba(100,160,255,0.1) 70%, transparent);
+  filter: blur(0.5px);
+}
+#gmod-bar-deco .bar-label {
+  position: absolute;
+  top: clamp(6px, 0.8vh, 10px); left: 26px;
+  font-size: clamp(6px, 0.7vh, 8px);
+  letter-spacing: 0.4em; text-transform: uppercase;
+  color: rgba(140,185,255,0.25);
+  font-family: 'Courier New', monospace;
+}
+#gmod-bar-deco .dots {
+  position: absolute;
+  top: clamp(6px, 0.8vh, 10px); right: 14px;
+  display: flex; gap: 4px; align-items: center;
+}
+#gmod-bar-deco .dots span {
+  display: block; width: 3px; height: 3px; border-radius: 50%;
+  background: rgba(100,160,255,0.28);
+  animation: dot-pulse 2s ease-in-out infinite;
+}
+#gmod-bar-deco .dots span:nth-child(2) { animation-delay: 0.3s; }
+#gmod-bar-deco .dots span:nth-child(3) { animation-delay: 0.6s; }
+@keyframes dot-pulse {
+  0%,100% { opacity: 0.2; }
+  50%      { opacity: 0.72; }
+}
